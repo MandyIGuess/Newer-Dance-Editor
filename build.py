@@ -10,7 +10,20 @@ import re
 
 import PyInstaller.__main__
 
-from newer_dance_editor import APP_VERSION
+# Get the APP_VERSION constant
+app_version = ''
+py_path = 'newer_dance_editor.py'
+
+# This might fix a weird failure with Linux builds
+with open(py_path, 'r', encoding='utf-8') as f:
+    tree = ast.parse(f.read(), filename=py_path)
+
+    for node in tree.body:
+        if isinstance(node, ast.AnnAssign):
+            if isinstance(node.target, ast.Name) and node.target.id == 'APP_VERSION':
+                if node.value is not None:
+                    app_version = ast.literal_eval(node.value)
+                    break
 
 ########################################################################
 ############################### Constants ##############################
@@ -20,7 +33,7 @@ PROJECT_NAME = 'Newer Dance Editor'
 FULL_PROJECT_NAME = 'Newer Dance Editor'
 
 # Get the raw version number
-match = re.search(r'\d\.\d\.\d', APP_VERSION)
+match = re.search(r'\d\.\d\.\d', app_version)
 PROJECT_VERSION = match.group(0) if match else ''
 
 WIN_ICON = os.path.join('resources', 'win_icon.ico')
