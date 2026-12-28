@@ -47,7 +47,7 @@ class DataEntry():
     Class that represents dance data info
     """
 
-    def __init__(self, frame: int = 0, tempo: int = 120, dance_obj_val: int = 0, bahp_val: int = 0, accent: int = 0):
+    def __init__(self, frame: int = 0, tempo: int = 120, dance_obj_val: int = 0, bahp_val: int = 0, accent: int = 0) -> None:
         self.frame = frame
         self.tempo = tempo
         self.dance_obj_val = dance_obj_val
@@ -57,10 +57,10 @@ class DataEntry():
 
 class DanceBin():
     """
-    Class that represents Dance.bin
+    Class that represents a Dance.bin file
     """
 
-    def __init__(self, data: bytes | None = None):
+    def __init__(self, data: bytes | None = None) -> None:
         self.entries: list[DataEntry] = []
 
         try:
@@ -68,7 +68,7 @@ class DanceBin():
         except:
             self.entries: list[DataEntry] = []
 
-    def load_binary(self, data: bytes | None):
+    def load_binary(self, data: bytes | None) -> None:
         """
         Loads a Dance.bin file
         """
@@ -86,7 +86,7 @@ class DanceBin():
 
         self.entries = entries
 
-    def save_binary(self):
+    def save_binary(self) -> bytes:
         """
         Returns data that can be saved to a file
         """
@@ -122,12 +122,12 @@ class DragDropPicker(QtWidgets.QListWidget):
     """
     A list widget which calls a function when an item's been moved
     """
-    def __init__(self, handler):
+    def __init__(self, handler) -> None:
         super().__init__()
         self.handler = handler
         self.setDragDropMode(QtWidgets.QListWidget.DragDropMode.InternalMove)
 
-    def dropEvent(self, event: QtGui.QDropEvent | None):
+    def dropEvent(self, event: QtGui.QDropEvent | None) -> None:
         super().dropEvent(event)
         self.handler()
 
@@ -137,11 +137,10 @@ class DanceViewer(QtWidgets.QWidget):
     Widget that allows you to view the data in Dance.bin
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self.file: DanceBin | None = None
 
-        # Create the message picker widgets
         picker_box = QtWidgets.QGroupBox('Entries')
         self.picker = DragDropPicker(self.handle_drag_drop)
         self.add_button = QtWidgets.QPushButton('Add')
@@ -213,7 +212,7 @@ class DanceViewer(QtWidgets.QWidget):
 
         return self.file.save_binary() # self.file does this for us
 
-    def select_message(self):
+    def select_message(self) -> None:
         """
         Handles the user picking a message
         """
@@ -246,7 +245,7 @@ class DanceViewer(QtWidgets.QWidget):
             entry: DataEntry = item.data(QtCore.Qt.ItemDataRole.UserRole)
             item.setText(f'Entry at Frame {entry.frame}')
 
-    def handle_drag_drop(self):
+    def handle_drag_drop(self) -> None:
         """
         Handles dragging and dropping
         """
@@ -259,7 +258,7 @@ class DanceViewer(QtWidgets.QWidget):
         if self.file is not None:
             self.file.entries = new_entries
 
-    def handle_add(self):
+    def handle_add(self) -> None:
         """
         Handles the user clicking Add
         """
@@ -271,7 +270,7 @@ class DanceViewer(QtWidgets.QWidget):
         item.setData(QtCore.Qt.ItemDataRole.UserRole, entry)
         self.picker.addItem(item)
 
-    def handle_remove(self):
+    def handle_remove(self) -> None:
         """
         Handles the user clicking Remove
         """
@@ -298,7 +297,7 @@ class EntryEditor(QtWidgets.QFormLayout):
     """
     data_changed = QtCore.pyqtSignal()
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self.entry: DataEntry | None = None
 
@@ -338,7 +337,7 @@ class EntryEditor(QtWidgets.QFormLayout):
         # Clear everything
         self.clear()
 
-    def clear(self):
+    def clear(self) -> None:
         """
         Clears all data from the editor
         """
@@ -359,7 +358,7 @@ class EntryEditor(QtWidgets.QFormLayout):
         self.unused.setEnabled(False)
         self.unused.setValue(0)
 
-    def set_entry(self, entry: DataEntry):
+    def set_entry(self, entry: DataEntry) -> None:
         """
         Sets the current data entry
         """
@@ -380,7 +379,7 @@ class EntryEditor(QtWidgets.QFormLayout):
         self.unused.setEnabled(True)
         self.unused.setValue(entry.accent)
 
-    def set_frame(self):
+    def set_frame(self) -> None:
         """
         Handles changes to the frame
         """
@@ -390,7 +389,7 @@ class EntryEditor(QtWidgets.QFormLayout):
         self.entry.frame = self.frame.value()
         self.data_changed.emit()
 
-    def set_tempo(self):
+    def set_tempo(self) -> None:
         """
         Handles changes to the tempo
         """
@@ -400,7 +399,7 @@ class EntryEditor(QtWidgets.QFormLayout):
         self.entry.tempo = self.tempo.value()
         self.data_changed.emit()
 
-    def set_dance_val(self):
+    def set_dance_val(self) -> None:
         """
         Handles changes to the dance value
         """
@@ -410,7 +409,7 @@ class EntryEditor(QtWidgets.QFormLayout):
         self.entry.dance_obj_val = self.dance_val.value()
         self.data_changed.emit()
 
-    def set_bahp_val(self):
+    def set_bahp_val(self) -> None:
         """
         Handles changes to the bahp value
         """
@@ -420,7 +419,7 @@ class EntryEditor(QtWidgets.QFormLayout):
         self.entry.bahp_val = self.bahp_val.value()
         self.data_changed.emit()
 
-    def set_unused(self):
+    def set_unused(self) -> None:
         """
         Handles changes to the unused field
         """
@@ -435,7 +434,7 @@ class CheckDuplicateEntriesDlg(QtWidgets.QDialog):
     """
     Dialog which checks for duplicate entries (ones that occur at the same frame)
     """
-    def __init__(self, file: DanceBin):
+    def __init__(self, file: DanceBin) -> None:
         super().__init__()
         self.setWindowTitle('Conflicts')
         self.setWindowIcon(get_icon('magnifier--exclamation'))
@@ -495,7 +494,7 @@ class MainWindow(QtWidgets.QMainWindow):
     Main window
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self.path = ''
         self.name = ''
@@ -530,7 +529,7 @@ class MainWindow(QtWidgets.QMainWindow):
         act.setEnabled(enabled)
         return act
 
-    def setup_menus(self):
+    def setup_menus(self) -> None:
         """
         Sets up the menubar
         """
@@ -560,7 +559,7 @@ class MainWindow(QtWidgets.QMainWindow):
         about_act = self.create_action(help_menu, 'About...', 'Ctrl+H', 'information-frame', self.about)
         changelog_act = self.create_action(help_menu, 'Changelog...', 'Ctrl+Alt+C', 'blue-document-list', self.changelog)
 
-    def new_file(self):
+    def new_file(self) -> None:
         """
         Handles creating a new file
         """
@@ -575,7 +574,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.save_as_act.setEnabled(True)
         self.check_act.setEnabled(True)
 
-    def open_file(self):
+    def open_file(self) -> None:
         """
         Handles file opening
         """
@@ -616,7 +615,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.path = path
         return True
 
-    def save_file(self):
+    def save_file(self) -> None:
         """
         Handles file saving
         """
@@ -634,7 +633,7 @@ class MainWindow(QtWidgets.QMainWindow):
         file.write(data)
         file.close()
 
-    def save_as(self):
+    def save_as(self) -> None:
         """
         Handles saving to a new file
         """
@@ -650,7 +649,7 @@ class MainWindow(QtWidgets.QMainWindow):
         # Enable saving
         self.save_act.setEnabled(True)
 
-    def check_entries(self):
+    def check_entries(self) -> None:
         """
         Handles checking for duplicate entries
         """
