@@ -2,7 +2,7 @@
 # -*- coding: latin-1 -*-
 
 # Newer Dance Editor - Edits NewerSMBW's Dance.bin
-# Version 1.0.0
+# Version 1.1.0
 # Copyright (C) 2026 MandyIGuess
 
 # This file is part of Newer Dance Editor.
@@ -28,7 +28,7 @@
 ################################################################
 ################################################################
 
-APP_VERSION: str = 'v1.0.0'
+APP_VERSION: str = 'v1.1.0'
 
 import os
 import struct
@@ -329,7 +329,7 @@ class EntryEditor(QtWidgets.QFormLayout):
         self.dance_val.valueChanged.connect(self.set_dance_val)
 
         self.bahp_action = QtWidgets.QComboBox()
-        self.bahp_action.setToolTip('<b>Action:</b><br>This determines how players will react to the music.')
+        self.bahp_action.setToolTip('<b>Player Action:</b><br>This determines how players will react to the music.')
         self.bahp_action.currentIndexChanged.connect(self.set_bahp_action)
 
         for bit, text in self.bahp_data.items():
