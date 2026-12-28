@@ -297,6 +297,17 @@ class EntryEditor(QtWidgets.QFormLayout):
     """
     data_changed = QtCore.pyqtSignal()
 
+    bahp_data: dict[int, str] = {
+        0: 'None',
+        2: 'Face Right',
+        4: 'Face Left',
+        8: 'Crouch',
+        0x10: 'Small Jump',
+        0x20: 'Large Jump',
+        0x40: 'Spin Jump',
+        0x80: 'Face Screen Center',
+    }
+
     def __init__(self) -> None:
         super().__init__()
         self.entry: DataEntry | None = None
@@ -309,29 +320,31 @@ class EntryEditor(QtWidgets.QFormLayout):
 
         self.tempo = QtWidgets.QSpinBox()
         self.tempo.setRange(0, 255)
-        self.tempo.setToolTip('<b>Tempo:</b><br>This determines the tempo of the BGM.')
+        self.tempo.setToolTip('<b>Tempo:</b><br>This determines the tempo of the background music.')
         self.tempo.valueChanged.connect(self.set_tempo)
 
         self.dance_val = QtWidgets.QSpinBox()
         self.dance_val.setRange(0, 255)
-        self.dance_val.setToolTip('<b>Dancing Coin/Block Value:</b><br>This value most likely influences the movement of Dancing Coins and Blocks.')
+        self.dance_val.setToolTip('<b>Dancing Coin/Block Value:</b><br>This value influences the movement of Dancing Coins/Blocks.')
         self.dance_val.valueChanged.connect(self.set_dance_val)
 
-        self.bahp_val = QtWidgets.QSpinBox()
-        self.bahp_val.setRange(0, 255)
-        self.bahp_val.setToolTip('<b>Bahp Value:</b><br>This value most likely influences how level objects react to Bahp points.')
-        self.bahp_val.valueChanged.connect(self.set_bahp_val)
+        self.bahp_action = QtWidgets.QComboBox()
+        self.bahp_action.setToolTip('<b>Action:</b><br>This determines how players will react to the music.')
+        self.bahp_action.currentIndexChanged.connect(self.set_bahp_action)
+
+        for bit, text in self.bahp_data.items():
+            self.bahp_action.addItem(text, bit)
 
         self.unused = QtWidgets.QSpinBox()
         self.unused.setRange(0, 255)
-        self.unused.setToolTip('<b>Unused 0x08:</b><br>This would control the "accent sign", however Newer ignores this value.')
+        self.unused.setToolTip('<b>Unused 0x08:</b><br>This controls the progression of the retail credits sequence. Newer does not make use of this value.')
         self.unused.valueChanged.connect(self.set_unused)
 
         # Set up a layout
         self.addRow('Frame:', self.frame)
         self.addRow('Tempo:', self.tempo)
         self.addRow('Dancing Coin/Block Value:', self.dance_val)
-        self.addRow('Bahp Value:', self.bahp_val)
+        self.addRow('Player Action:', self.bahp_action)
         self.addRow('Unused 0x08:', self.unused)
 
         # Clear everything
@@ -352,8 +365,8 @@ class EntryEditor(QtWidgets.QFormLayout):
         self.dance_val.setEnabled(False)
         self.dance_val.setValue(0)
 
-        self.bahp_val.setEnabled(False)
-        self.bahp_val.setValue(0)
+        self.bahp_action.setEnabled(False)
+        self.bahp_action.setCurrentIndex(0)
 
         self.unused.setEnabled(False)
         self.unused.setValue(0)
@@ -373,8 +386,9 @@ class EntryEditor(QtWidgets.QFormLayout):
         self.dance_val.setEnabled(True)
         self.dance_val.setValue(entry.dance_obj_val)
 
-        self.bahp_val.setEnabled(True)
-        self.bahp_val.setValue(entry.bahp_val)
+        self.bahp_action.setEnabled(True)
+        index = self.bahp_action.findData(entry.bahp_val)
+        self.bahp_action.setCurrentIndex(0 if index == -1 else index)
 
         self.unused.setEnabled(True)
         self.unused.setValue(entry.accent)
@@ -409,14 +423,14 @@ class EntryEditor(QtWidgets.QFormLayout):
         self.entry.dance_obj_val = self.dance_val.value()
         self.data_changed.emit()
 
-    def set_bahp_val(self) -> None:
+    def set_bahp_action(self) -> None:
         """
-        Handles changes to the bahp value
+        Handles changes to the bahp action
         """
         if self.entry is None:
             return
 
-        self.entry.bahp_val = self.bahp_val.value()
+        self.entry.bahp_val = self.bahp_action.currentData()
         self.data_changed.emit()
 
     def set_unused(self) -> None:
